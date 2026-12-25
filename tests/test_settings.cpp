@@ -1,5 +1,6 @@
 #include <cassert>
 #include <cstdio>
+#include <iostream>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -138,7 +139,7 @@ void test_legacy_migration_and_clamping() {
   run_frames(fs, 120, false);
   const std::string out = fs.read_text(kSettingsPath);
   assert(value_of(out, "settings_version") == "2" && value_of(out, "frame_advance") == "0");
-  assert(value_of(out, "watch_list") == "0:0:0,1:0:0,2:0:0,17:0:0");
+  assert(value_of(out, "watch_list") == "0:0:0,1:0:0,2:0:0,17:0:0,32:0:0,33:0:0");
   assert(value_of(out, "watch_label_1") == "height");
   assert(!value_of(out, "unknown_key") && !value_of(out, "frame_advance_button") &&
          !value_of(out, "watches"));

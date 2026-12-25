@@ -53,7 +53,7 @@ constexpr std::array<std::string_view, kBuiltinWatchCount> kLabels = {{
     "lag",         "timer",       "frame",        "map",         "air wall",    "jump height",
     "safety",      "safety flags", "time of day",  "door closes", "drown timer", "fade timer",
     "respawn in",  "drown state", "respawn x",    "respawn y",   "respawn z",   "void phase",
-    "voided phase",
+    "voided phase","velocity",    "in hand",     "curr action",
 }};
 
 constexpr std::array<W, 7> kDefaultList = {W::X, W::Y, W::Z, W::Facing, W::Speed, W::CameraAngle,
@@ -79,7 +79,8 @@ constexpr std::array<Kind, kBuiltinWatchCount> kKindOf = {{
     kFloat, kFloat, kFloat, kAngle, kAngle, kFloat, kFloat, kAngle, kAngle, kFloat,  // x..camera dist
     kText,  kStick, kCount, kTimer, kCount, kText,  kText,  kF32,   kText,  kFlags,  // input..flags
     kClock, kText,  kText,  kText,  kText,  kText,  kFloat, kFloat, kFloat,          // tod..respawn z
-    kCount, kCount,                                                                    // void phases
+    kCount, kCount,                                                                  // void phases
+    kText,  kText,  kText,  
 }};
 
 // A float: decimal (f32), whole number (s32) or its bits (x32). An angle: degrees, the game's
@@ -609,6 +610,7 @@ void WatchesFeature::watch_text(W w, StringSink& out) noexcept {
   const usize before = out.size();
   const i32 type = builtin_type(static_cast<i32>(w));
   Vec3 velocity{}, cam_pos{}, cam_at{};
+  gz::game::LinkState link_state{};
   f32 facing_cos = 0.0f, facing_sin = 0.0f;
   switch (w) {
     case W::X:
@@ -630,6 +632,27 @@ void WatchesFeature::watch_text(W w, StringSink& out) noexcept {
       if (motion_known_)
         float_text(static_cast<f32>(motion_speed_), type, out);
       break;
+    case W::Velocity: {
+        link_state = game::read_link_state();
+        float_text(link_state.velocity.x, type, out);
+        out.push_back(','); out.push_back(' ');
+        float_text(link_state.velocity.y, type, out);
+        out.push_back(','); out.push_back(' ');
+        float_text(link_state.velocity.z, type, out);
+      } break;
+    case W::InHand: {
+        link_state = game::read_link_state();
+        out.append("H=");
+        count_text(link_state.hand, type, out);
+        out.append(", ZR=");
+        count_text(link_state.zr, type, out);
+        out.append(", W=");
+        count_text(link_state.weapon, type, out);
+      } break; 
+    case W::CurrAction: {
+        link_state = game::read_link_state();
+        count_text(link_state.action, type, out);
+      } break; 
     case W::YSpeed:
       if (link_motion(facing_cos, facing_sin, velocity))
         float_text(velocity.y, type, out);

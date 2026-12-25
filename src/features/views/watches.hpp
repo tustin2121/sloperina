@@ -48,6 +48,9 @@ enum class BuiltinWatch : u8 {
   RespawnZ,
   VoidPhase,    // "void phase": the void check's 10-frame ray counter (0-9), lockable
   VoidedPhase,  // "voided phase": the void phase the frame Link last voided far from the ground
+  Velocity,
+  InHand,
+  CurrAction,
   Count,
 };
 
