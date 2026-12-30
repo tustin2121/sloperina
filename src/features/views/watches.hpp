@@ -51,6 +51,8 @@ enum class BuiltinWatch : u8 {
   Velocity,
   InHand,
   CurrAction,
+  WeaponAction,
+  LastAction,   // "Current Action" but doesn't update is CurrAction is 0.
   Count,
 };
 
@@ -257,6 +259,9 @@ class WatchesFeature final : public app::Feature {
   f64 motion_speed_ = 0.0;
   f64 motion_vx_ = 0.0;
   f64 motion_vz_ = 0.0;
+  
+  // hold over watches
+  i32 last_action_ = 0;
 
   // the menu
   u16 page_id_ = 0xFFFFu;

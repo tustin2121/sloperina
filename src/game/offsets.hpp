@@ -58,5 +58,6 @@ inline constexpr u32 kCompActions = 0x188;       // Link's action table componen
 inline constexpr u32 kActionMainSlot = 0x1C0;    // action table -> main action
 inline constexpr u32 kActionWeaponSlot = 0x1C8;  // action table -> weapon action
 inline constexpr u32 kActionId = 0x4C;           // action -> i32 id (40 Wait, 1 Walk, 57 Drawn...)
+inline constexpr u32 kActionOuterId = 0x28;      // action -> i32 id (40 Wait, 1 Walk, 57 Drawn...)
 
 }  // namespace gz::game::off

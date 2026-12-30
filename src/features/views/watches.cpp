@@ -29,6 +29,7 @@
 #include "game/camera.hpp"
 #include "game/env.hpp"
 #include "game/gamedata.hpp"
+#include "game/generated/data.h"
 #include "game/link.hpp"
 #include "game/offsets.hpp"
 #include "game/phive.hpp"
@@ -49,11 +50,11 @@ using W = BuiltinWatch;
 
 constexpr std::array<std::string_view, kBuiltinWatchCount> kLabels = {{
     "x",           "y",           "z",            "facing",      "move angle",  "speed",
-    "y speed",     "camera angle", "camera pitch", "camera dist", "input",       "stick",
+    "y speed",     "camera angle","camera pitch", "camera dist", "input",       "stick",
     "lag",         "timer",       "frame",        "map",         "air wall",    "jump height",
-    "safety",      "safety flags", "time of day",  "door closes", "drown timer", "fade timer",
+    "safety",      "safety flags","time of day",  "door closes", "drown timer", "fade timer",
     "respawn in",  "drown state", "respawn x",    "respawn y",   "respawn z",   "void phase",
-    "voided phase","velocity",    "in hand",     "curr action",
+    "voided phase","velocity",    "in hand",      "curr action",  "weapon act", "last action",
 }};
 
 constexpr std::array<W, 7> kDefaultList = {W::X, W::Y, W::Z, W::Facing, W::Speed, W::CameraAngle,
@@ -80,7 +81,7 @@ constexpr std::array<Kind, kBuiltinWatchCount> kKindOf = {{
     kText,  kStick, kCount, kTimer, kCount, kText,  kText,  kF32,   kText,  kFlags,  // input..flags
     kClock, kText,  kText,  kText,  kText,  kText,  kFloat, kFloat, kFloat,          // tod..respawn z
     kCount, kCount,                                                                  // void phases
-    kText,  kText,  kText,  
+    kText,  kText,  kText,  kText,  kText,
 }};
 
 // A float: decimal (f32), whole number (s32) or its bits (x32). An angle: degrees, the game's
@@ -251,6 +252,19 @@ void input_text(StringSink& out) noexcept {
   }
   if (!any)
     out.push_back('.');
+}
+
+void action_text(i32 action, StringSink& out) noexcept {
+  const auto action_names = game::data::action_names();
+  if (action >= 0 && action < static_cast<i32>(action_names.size())) {
+    out.append(game::data::action_names()[action]);
+  }
+  else if (action == -1) {
+    out.append("-1 null");
+  }
+  else {
+    putf(out, "0x%x ??????", static_cast<unsigned>(static_cast<u32>(action)));
+  }
 }
 
 void stick_text(i32 type, StringSink& out) noexcept {
@@ -646,12 +660,35 @@ void WatchesFeature::watch_text(W w, StringSink& out) noexcept {
         count_text(link_state.hand, type, out);
         out.append(", ZR=");
         count_text(link_state.zr, type, out);
-        out.append(", W=");
-        count_text(link_state.weapon, type, out);
       } break; 
     case W::CurrAction: {
         link_state = game::read_link_state();
-        count_text(link_state.action, type, out);
+        if (link_state.action == 0) {
+          out.append("(");
+          action_text(last_action_, out);
+          out.append(")");
+        }
+        else if (link_state.outerAction == 0x11A) {
+          action_text(link_state.action, out);
+        }
+        else {
+          last_action_ = link_state.action;
+          out.append("OUT ");
+          action_text(link_state.outerAction, out);
+        }
+      } break; 
+    case W::WeaponAction: {
+        link_state = game::read_link_state();
+        if (link_state.weaponAction == 0) {
+          out.append("--");
+        } else {
+          action_text(link_state.weaponAction, out);
+        }
+      } break; 
+    case W::LastAction: {
+        link_state = game::read_link_state();
+        if (link_state.action != 0) last_action_ = link_state.action;
+        action_text(last_action_, out);
       } break; 
     case W::YSpeed:
       if (link_motion(facing_cos, facing_sin, velocity))

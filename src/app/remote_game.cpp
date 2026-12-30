@@ -240,7 +240,7 @@ void trace_text(StringSink& out) noexcept {
                "t y=%.3f %s x=%.3f z=%.3f hand=%d zr=%d paused=%d lock=%d ground=%d act=%d wpn=%d",
                static_cast<double>(pos.y), motion.c_str(), static_cast<double>(pos.x),
                static_cast<double>(pos.z), s.hand, s.zr, game_paused() ? 1 : 0, s.lock, s.ground,
-               s.action, s.weapon);
+               s.action, s.weaponAction);
 }
 
 void status_text(StringSink& out, bool held) noexcept {
@@ -291,7 +291,7 @@ void status_text(StringSink& out, bool held) noexcept {
                static_cast<unsigned>(game::frame_counter()), map.c_str(), at ? "yes" : "no",
                static_cast<double>(pos.x), static_cast<double>(pos.y), static_cast<double>(pos.z),
                static_cast<double>(s.facing), motion.c_str(), s.hand, s.zr, s.lock, s.ground,
-               s.action, s.weapon, held ? 1 : 0, menu_system().is_open() ? 1 : 0,
+               s.action, s.weaponAction, held ? 1 : 0, menu_system().is_open() ? 1 : 0,
                game_paused() ? 1 : 0, warp.c_str());
 }
 

@@ -28,7 +28,8 @@ struct LinkState {
   i32 lock = -1;      // 2 with a target, 3 without
   i32 ground = -1;    // 1 on the ground
   i32 action = -1;    // main action id (40 Wait, 1 Walk, 33 Fall...)
-  i32 weapon = -1;    // weapon action id (57 Drawn, 58 Sheathed...)
+  i32 weaponAction = -1; // weapon action id (57 Drawn, 58 Sheathed...)
+  i32 outerAction = -1;  // main action id (40 Wait, 1 Walk, 33 Fall...)
 };
 
 uptr link_actor() noexcept;

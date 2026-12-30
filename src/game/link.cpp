@@ -154,10 +154,12 @@ LinkState read_link_state() noexcept {
   const auto actions = env.follow(actor_addr, {off::kActorComponents, off::kCompActions});
   if (!actions)
     return s;
-  if (const auto main = env.follow(*actions, {off::kActionMainSlot}))
+  if (const auto main = env.follow(*actions, {off::kActionMainSlot})) {
     s.action = read_i32(env.ptr(*main), off::kActionId);
+    s.outerAction = read_i32(env.ptr(*main), off::kActionOuterId);
+  }
   if (const auto weapon = env.follow(*actions, {off::kActionWeaponSlot}))
-    s.weapon = read_i32(env.ptr(*weapon), off::kActionId);
+    s.weaponAction = read_i32(env.ptr(*weapon), off::kActionId);
   return s;
 }
 
